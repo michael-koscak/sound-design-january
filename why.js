@@ -1,5 +1,5 @@
 // "Why it works": the signal-level explanation for each session, collapsed on the page.
-// One per round for each sound, then one per fifth session. Format: [heading, text]
+// One per round for each sound, then one per fifth session and one per womp focus session. Format: [heading, text]
 // Numbers assume the template: 140 BPM, root note F at 43.65 Hz.
 const WHY = {
   wub: [
@@ -12,6 +12,12 @@ const WHY = {
     ["What resonance does", "Resonance feeds the filter's output back to its input. The poles move toward instability and a peak forms at the cutoff. Higher Q means a narrower peak that rings longer. As the cutoff moves, the peak picks out each harmonic in turn, which makes the sweep audible as a shape."],
     ["The pitch drop", "Five semitones is a frequency ratio of 2^(5/12), about 1.33, so F starts near 58 Hz and falls to 43.65 Hz. Done within 60 ms, that's too quick to hear as melody. It registers as a transient, the same downward chirp that makes a kick punch."],
     ["Triangle versus square", "Triangle harmonics fall at 1/n², or -12 dB per octave, against the square's -6. There's little for the filter to reveal until distortion rebuilds the upper harmonics. Placing the nonlinearity before or after the filter decides whether those new harmonics get swept or stay fixed."]],
+  womps: [
+    ["Two filters crossing", "In series, the two responses multiply: H(f) = H1(f) · H2(f). One envelope raises the low-pass edge while it lowers the notch, so the passband opens as a hole moves down through it. Different harmonics appear and vanish at once, much like two vowel resonances moving in opposite directions."],
+    ["What makes metal sound metallic", "A string's overtones sit at whole-number multiples. A struck metal bar's don't: an ideal free bar rings at about 1, 2.76 and 5.40 times its lowest mode. Non-integer FM ratios create similar inharmonic partials. Fading them faster than the body copies how real objects lose their high modes first."],
+    ["Two time scales", "The envelope is a transient: a few hundred milliseconds that identify the sound. The slow LFO works over seconds and changes the steady state. Hearing adapts to anything constant, so a held spectrum fades into the background. Continuous change keeps giving the ear new information."],
+    ["Why layers fuse", "The ear groups partials that start together, move together and fit one harmonic series. An octave is the 2nd harmonic. A fifth above that is the 3rd, so it blends right in. Matching envelope times gives the layers a common motion, which is why a sub that follows the womp sounds attached to it."],
+    ["Envelope time versus tempo", "At 100 BPM a 1/16 is 150 ms, so a womp with a 40 ms attack and 300 ms decay spans more than two of them. Notes placed closer than that cut each other off. Swing at 58% delays every second 1/16 by about 24 ms: too small to count, large enough to feel."]],
   reese: [
     ["Beating", "Two saws detuned by ±12 cents differ by about 1.4%. At 43.65 Hz the fundamentals beat at roughly 0.6 Hz, but the nth harmonic beats n times faster. Every harmonic fades in and out at its own rate, so the spectrum churns with no LFO at all."],
     ["A moving zero", "A notch places zeros at one frequency, removing a narrow band. Sweep it slowly and harmonics vanish and return one after another. The total energy barely changes, which is why it reads as movement and not as a volume wobble."],

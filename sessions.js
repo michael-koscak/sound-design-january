@@ -1,4 +1,4 @@
-// All 60 sessions live here. Edit the text freely; the page rebuilds itself from it.
+// All 65 sessions live here. Edit the text freely; the page rebuilds itself from it.
 //
 // steps:  "instruction | what it does, or what to listen for". A leading * marks a key move (all you see in round 2).
 // fx:     one stock Ableton experiment per round, "Devices | what to do"
@@ -56,8 +56,8 @@ const SOUNDS = {
       "Roar (Feedback) | Bring feedback in slowly with a low Time. Tune it until the womp leaves a pitched ghost behind it."],
     twists: ["Make three womps by changing only the Env 2 attack: 5 ms, 30 ms, 80 ms.",
       "Swap the square for a triangle with heavier distortion. Same womp, different weight.",
-      "Map velocity to the envelope amount, then vary velocities so some notes barely open.",
-      "Make it riddim: shorten the notes, add a second resonant peak, and repeat one note with no melody."],
+      "Turn it into the funk womp: add a notch in Filter 2 and send Env 2 to it in reverse.",
+      "Make a funk version and a riddim version from the same patch. Change only envelope times, the notch and the note lengths."],
     op: ["Osc A: a square. Voices 1.",
       "*Filter on: low-pass 24 dB, nearly closed, some resonance and Drive.",
       "*Filter envelope: attack 30 ms, decay 300 ms, sustain down. Turn up its amount. | The same 'w' and 'omp' as in Serum.",
@@ -377,7 +377,7 @@ const SOUNDS = {
 // The fifth session of each block. They build in order: drums, then groove, then 4, 8, 16 bars and a full sketch.
 const EXTRAS = [
   { name: "Half-time drums from scratch", kind: "Drums", marker: "1 WUB", target: "A solid 2-bar half-time beat you made, replacing the template loop.",
-    steps: ["Mute the DRUMS track. Add a MIDI track with a Drum Rack. | Pick one kick, one snare, one closed hat. Two minutes, no more. Choosing samples can eat the whole session.", "Kick on beat 1, snare on beat 3. Loop it. | This is why 140 feels like 70. Everything else is decoration.", "Hats on every 1/8. Lower every second one. | Loud-quiet makes it walk.", "Add one extra kick, as in this week's grid. | Try it in two other spots. Each one leans a different way.", "Tune the kick or pick another if it fights your bass. | Play F and listen to whether they agree.", "Play your wub from session 1 over it. | Move the bass or the kick so they don't step on each other.", "Save the Drum Rack as a preset. | You'll reuse it for the next 11 weeks."],
+    steps: ["Mute the DRUMS track. Add a MIDI track with a Drum Rack. | Pick one kick, one snare, one closed hat. Two minutes, no more. Choosing samples can eat the whole session.", "Kick on beat 1, snare on beat 3. Loop it. | This is why 140 feels like 70. Everything else is decoration.", "Hats on every 1/8. Lower every second one. | Loud-quiet makes it walk.", "Add one extra kick, as in this week's grid. | Try it in two other spots. Each one leans a different way.", "Tune the kick or pick another if it fights your bass. | Play F and listen to whether they agree.", "Play your wub from session 1 over it. | Move the bass or the kick so they don't step on each other.", "Save the Drum Rack as a preset. | You'll reuse it for the next 12 weeks."],
     twist: "Delete one thing. Does it hit harder?", bonus: { dev: "Operator", name: "Kick", steps: ["Osc A: sine. Decay 300 ms, sustain down.", "*Pitch Env: +36 to +48, decay 40 ms. | The drop is the punch, the decay is the boom.", "Osc B: Noise, a 5 ms click, side by side with A.", "FX: Saturator, then Drum Buss. | Keep Boom off at first, then compare."] } },
 
   { name: "Kick, sub and bass", kind: "Drums and bass", marker: "4 GROWL", target: "Three low sounds that act like one, with nothing fighting.",
@@ -413,14 +413,14 @@ const EXTRAS = [
     twist: "Swap bars 1-4 and 5-8. If it's better, your idea was backwards.", bonus: { dev: "Wavetable", name: "Supersaw", steps: ["Poly on. Osc 1 and 2: saws, an octave apart.", "*Unison: Classic, max voices, medium amount.", "Filter 1: low-pass, half open, with Env 2.", "Play a chord over your 8 bars, as the melodic answer.", "FX: Chorus-Ensemble, Hybrid Reverb, then sidechain it."] } },
 
   { name: "Build into drop", kind: "Arrangement", marker: "12 LASER RISER FILL", target: "An 8-bar build that makes your 8-bar drop feel twice as big.",
-    steps: ["Put your 8-bar drop on the timeline with 8 empty bars before it.", "Start the build with one thing: a chord, a vocal or a texture. | Something to hold on to.", "Snare pattern: 1/4 notes, then 1/8, then 1/16. | The oldest trick there is, because it works.", "High-pass everything gradually. | Take the bass away slowly so nobody notices until it returns.", "Add your riser from session 39.", "Last half bar: silence, or one small sound. | This decides how hard the drop hits."],
+    steps: ["Put your 8-bar drop on the timeline with 8 empty bars before it.", "Start the build with one thing: a chord, a vocal or a texture. | Something to hold on to.", "Snare pattern: 1/4 notes, then 1/8, then 1/16. | The oldest trick there is, because it works.", "High-pass everything gradually. | Take the bass away slowly so nobody notices until it returns.", "Add your riser from session 44.", "Last half bar: silence, or one small sound. | This decides how hard the drop hits."],
     twist: "Lower the build by 2 dB. The drop just got louder for free.", bonus: { dev: "Operator", name: "Siren / tension lead", steps: ["Osc A: a square or saw. Voices 1, long Glide.", "*LFO to pitch, slow, wide.", "Automate the LFO rate up through the build.", "A little Osc B into A, rising.", "FX: Echo with rising feedback, cut dead at the drop."] } },
 
   { name: "Map a song, then use it", kind: "Your music", marker: "", target: "A bar-by-bar map of a track you love, applied to one of yours.",
     steps: ["Drop a reference track into Ableton and warp it. | Something close to what you're writing now.", "Add a locator at every change. | Intro, build, drop, break, drop 2. Three minutes.", "Count the bars in each section and write them down. | They're nearly always 8, 16 or 32.", "Note one thing that enters and one that leaves at each locator. | That's all arrangement is.", "Open your own song and place empty locators with the same map. | Borrow the shape, not the sound.", "Put one preset from this project where your song needs it most."],
     twist: "Find your song's weakest transition. Fix it with a riser, a fill or plain silence.", bonus: { dev: "Wavetable", name: "Breakdown chords", steps: ["Poly on. Osc 1: Instruments or Vintage. Sub off.", "*Slow attack, long release, filter fairly dark.", "LFO 1, several bars, to Position.", "Play your song's chords in a high inversion.", "FX: Chorus-Ensemble, Hybrid Reverb, Auto Filter to open it into the drop."] } },
 
-  { name: "The 60th: a full sketch", kind: "Arrangement", marker: "13 COMBO", target: "Build, drop and break, made only from your own presets and drums.",
+  { name: "The last one: a full sketch", kind: "Arrangement", marker: "13 COMBO", target: "Build, drop and break, made only from your own presets and drums.",
     steps: ["Choose four presets and your Drum Rack. No Init today. | Everything you need already exists.", "Place locators: 8-bar build, 16-bar drop, 8-bar break.", "Drop, bars 1-8: call and response. | Your strongest two sounds.", "Drop, bars 9-16: same idea, one new sound, bigger fill.", "Build: riser, snare roll, silence. Break: pad and space.", "Sub clean, sidechain on. Bounce it. Play it next to session 1."],
     twist: "Keep the sketch. This could be a song.", bonus: { dev: "Operator + Wavetable", name: "A drop using only stock devices", steps: ["Operator: kick, sub and one growl.", "Wavetable: one talking bass and one pad.", "Stock effects only.", "8 bars, call and response.", "Compare it with your Serum drop. What did you miss, and what didn't you?"] } }
 ];
@@ -429,6 +429,7 @@ const EXTRAS = [
 const WEEKS = [
   { title: "Half-time drums", tip: "Kick on 1, snare on 3. While you drill, notice how much room is left for bass.", grid: { Kick: "x.....x.........", Snare: "........x.......", Hat: "x.o.x.o.x.o.x.o." } },
   { title: "Kick and bass", tip: "Listen for where the kick and your bass land together, and where one makes way.", grid: { Kick: "x.....x...x.....", Snare: "........x.......", Hat: "x.o.x.o.x.o.x.o.", Bass: "..xxxx..x.xxxx.." } },
+  { title: "Funk pocket", tip: "Full-time beat, snare on 2 and 4, around 100 BPM, swung. The bass dodges the kick and snare.", grid: { Kick: "x..x......x.....", Snare: "....x..o....x..o", Hat: "x.xox.xox.xox.xo", Bass: "x.x...x.x..x..x." } },
   { title: "Ghost notes", tip: "The quiet hits do the grooving. Tap them with your fingers while the loop plays.", grid: { Kick: "x.....x...x.....", Snare: "...o....x..o..o.", Hat: "x.oox.o.x.oox.o." } },
   { title: "Almost nothing", tip: "The emptiest grid so far. Let your basses be the hi-hats.", grid: { Kick: "x...............", Snare: "........x.......", Perc: "...o..o....o..o." } },
   { title: "Fills", tip: "This is bar 4 only. Three normal bars make this one matter.", grid: { Kick: "x.....x.........", Snare: "........x.x.xxxx", Tom: "............x.x.", Hat: "x.o.x.o........." } },
@@ -438,23 +439,97 @@ const WEEKS = [
   { title: "8-bar phrases", tip: "The second half changes one thing. Little fill at 4, bigger fill at 8.", map: [["Idea", 3, 3], ["Fill", 1, 2], ["Idea + 1", 3, 4], ["Fill", 1, 3]] },
   { title: "Build and drop", tip: "Energy climbs, vanishes for a moment, then lands.", map: [["Build", 4, 1], ["Rise", 4, 2], ["Drop", 8, 4]] },
   { title: "Song structure", tip: "Nearly everything is 8, 16 or 32 bars. Count along with a song today.", map: [["Intro", 16, 1], ["Build", 8, 2], ["Drop", 16, 4], ["Break", 16, 1], ["Build", 8, 2], ["Drop 2", 16, 4]] },
-  { title: "Full sketch", tip: "Start picking your four favorite presets for session 60.", map: [["Build", 8, 2], ["Drop A", 8, 3], ["Drop B", 8, 4], ["Break", 8, 1]] }
+  { title: "Full sketch", tip: "Start picking your four favorite presets for session 65.", map: [["Build", 8, 2], ["Drop A", 8, 3], ["Drop B", 8, 4], ["Break", 8, 1]] }
+];
+
+// Womp focus: five sessions on the metallic, funky womp and its variations.
+const WOMPS = [
+  { name: "Funk womp: the core patch", kind: "Womp focus", marker: "2 WOMP", target: "A vocal, slightly metallic womp. Brighter than a plain womp, friendlier than a growl.",
+    steps: [
+      "Today's synth is Ableton's Wavetable. Osc 1: a saw from Basics. Set it to Mono. | Same idea as the reel you found. Changing tables later is the whole point.",
+      "Amp envelope: full sustain, short release. | It only holds the note open. Env 2 makes the womp.",
+      "*Env 2: sustain at zero, attack 30-60 ms, decay 250-400 ms. | That soft attack is the 'w'.",
+      "*Filter 1: low-pass, cutoff all the way down. In the Matrix, send Env 2 to its frequency. | You now have a plain womp. Play it for a few seconds and remember it.",
+      "*Filter 2: notch, routing set to Serial, frequency a bit above the low-pass. | Serial runs one filter into the other, so both shape the same sound.",
+      "*Send Env 2 to Filter 2's frequency with a negative amount. | One filter opens while the other falls. Where they cross is the metallic, talking part.",
+      "Sweep the notch frequency and its envelope depth together. | Spend two full minutes here. Most of the variations live in these two controls.",
+      "FX: Multiband Dynamics (OTT) with Amount pulled down, then Saturator. | Drive the Saturator until it just begins to clip."],
+    fx: "Utility, or Auto Pan-Tremolo | Shape the volume on top of the filter. Automate Utility's gain to chop a long womp into 1/8s, then try Tremolo mode at 1/16. Is it more rhythmic, or just harsher?",
+    twist: "Flick through ten wavetables without touching anything else. On any that sound wrong, set the oscillator effect to Modern and move Warp. Save your best three.",
+    bonus: { dev: "Serum 2", name: "The same patch", steps: ["Osc A: saw. Mono.", "*Env 2 to Filter 1 (MG Low 24), positive.", "*Env 2 to Filter 2 (Notch), negative. Run Filter 1 into Filter 2.", "Try the other notch and phaser types in Filter 2. | Serum has many more flavors of this than Wavetable does.", "FX: Compressor in Multiband mode, then Distortion."] } },
+
+  { name: "Pluck womp", kind: "Womp focus", marker: "2 WOMP", target: "Short, bouncy and metallic, like a slapped bass string made of steel.",
+    steps: [
+      "Back to Serum 2. Osc A: saw or a bright table. Mono. | Phase locked, so every pluck starts alike.",
+      "*Env 1: instant attack, decay 200-300 ms, sustain zero. | It should end before the next note needs the space.",
+      "*Env 2 to Filter 1 (MG Low 24): attack 5-15 ms, decay about 150 ms. | Much faster than the last one, so the 'w' becomes a slap.",
+      "*Osc A Warp: FM from B, with B a sine at a high, slightly odd pitch. | Try +19 semitones, then detune it. Odd ratios are where metal comes from.",
+      "*Env 3 to FM amount: no sustain, decay about 60 ms. | The metal should vanish first and leave a warm note, as it does on a real string.",
+      "Filter 2: Notch or Comb, with Env 2 going the opposite way. | The same crossing trick, at high speed.",
+      "FX: Distortion, then Compressor in Multiband mode. | If the tail gets too long, shorten Env 1 instead of backing off the effect."],
+    fx: "Corpus, then Drum Buss | Use String or Beam with a short decay at 15-25% wet, tuned to your root. Drum Buss adds the slap. Does it sound played instead of programmed?",
+    twist: "Map velocity to FM amount and filter depth. Play soft notes as warm bass and hard notes as metal slaps, in the same line.",
+    bonus: { dev: "Operator", name: "Metallic pluck", steps: ["Osc B into A. Both sines. Voices 1.", "*A: decay 250 ms, no sustain. B: decay 60 ms, no sustain.", "*B Coarse at 3 or 5, then move Fine off zero. | Hear it go from organ to steel.", "Add Osc C into B, very low, for the slap.", "FX: Saturator, then a short Hybrid Reverb."] } },
+
+  { name: "Sustained and evolving womp", kind: "Womp focus", marker: "5 SUSTAIN", target: "It opens like a womp, then keeps changing for as long as you hold it.",
+    steps: [
+      "Osc A: a table that changes a lot from end to end. Mono, glide 60-100 ms. | Scrub the position first. You want a journey, not one good spot.",
+      "*Env 1: full sustain. Env 2 to Filter 1: attack 50 ms, decay 400 ms, sustain around 40%. | It wOMps, then settles half open instead of closing.",
+      "*Filter 2: Notch, with Env 2 in reverse. | The opening is the same shape as the core patch.",
+      "*LFO 1 over 2 bars to wavetable position. | The opening grabs you. This keeps you there.",
+      "*LFO 2, faster, with a slow rise or delay, to Filter 2's cutoff. | The movement should creep in only after the note has landed.",
+      "FX: Distortion, a slow Phaser, then Compressor in Multiband mode. | The phaser before the compression makes its sweep louder.",
+      "Put position, notch and drive on macros. Record yourself moving them. | Your hands will find shapes you wouldn't draw."],
+    fx: "Roar (Serial), then Utility | Drive Roar's filter from its own Env, so it reacts to the womp. Then automate Utility's gain into a swell and a hard cut. Can one note carry a whole bar?",
+    twist: "Write one 2-bar note with three stages: womp, growl, whisper. Automation only, no new notes.",
+    bonus: { dev: "Wavetable", name: "Evolving womp", steps: ["Start from the core patch you saved.", "*Raise Env 2's sustain so it settles half open.", "*LFO 1 to Osc 1 Position. LFO 2 to Filter 2 Freq, with a long LFO Attack. | LFO Attack fades the movement in after each note.", "Unison: Position Spread, 2 voices, low amount.", "FX: Phaser-Flanger, then Saturator."] } },
+
+  { name: "Layered womp", kind: "Womp focus", marker: "2 WOMP", target: "One huge womp with rich harmonics inside it, and a sub that moves with it.",
+    steps: [
+      "Load a womp you saved on SERUM 2. Group the track. | Three layers today: character, harmony, sub. Each does one job.",
+      "*Character: low-cut it around 100-120 Hz. | GRiZ has said he low-cuts his synth basses like this.",
+      "*Sub on SERUM 2 B: Init, sine, same MIDI, an octave lower. Shape its level with the same envelope times as the womp. | His trick again: a separate sub that follows the movement of the bass's filter. A flat sub makes the womp feel glued on.",
+      "*Harmony: copy the character track and pitch it up a fifth or an octave. Turn it well down. | You shouldn't hear a second note, just a richer first one.",
+      "Give the harmony layer a different table and a slightly slower Env 2 attack. | It blooms just behind the main hit.",
+      "Saturator on the group, lightly. Keep the sub out of it. | A little shared dirt makes two layers sound like one.",
+      "Mute each layer in turn. | If you don't miss one, delete it."],
+    fx: "Resonators, or Auto Filter (Comb) | Put it on the harmony layer only, tuned to your key, at 30% wet. Then swap in the Vowel filter. Which one sounds more like a horn section?",
+    twist: "Swap the harmony layer for something that isn't a bass: a clav, an organ or a brass stab. Shape it with the womp's envelope times.",
+    bonus: { dev: "Operator", name: "Harmonic layer", steps: ["Osc A: User wave. Draw your own partials. | Start with 1, 3 and 5, then add a few high ones.", "*All four oscillators side by side at Coarse 1, 2, 3 and 5. | You're building the sound like an organ.", "*Give each one a different attack and decay. | Harmonics that arrive at different times sound alive.", "Filter on: low-pass with a womp envelope.", "Layer it over your Serum womp."] } },
+
+  { name: "Funk womp bassline", kind: "Womp focus", marker: "2 WOMP", target: "A womp line with a proper funk pocket, where each note is slightly different.",
+    steps: [
+      "Set the tempo to around 95-105 BPM and mute the DRUMS track. | Funk needs the slower pocket. This grid is a full-time beat, not half-time.",
+      "Program this week's drum grid with your Drum Rack. Swing 55-60%. | Snare on 2 and 4. The swing matters more than the sounds.",
+      "Load your core womp on SERUM 2, or its Wavetable version. Start with the Bass row in the grid. | Write it with one note first. Rhythm is the hook in funk.",
+      "Move a few notes: octave up, flat seventh, or a slide from a semitone below. | Three pitches are plenty.",
+      "*Vary note lengths. Short, short, long. | A line of equal notes is what makes it sound programmed.",
+      "*Load the pluck womp on SERUM 2 B and give it the answers. | Long womps talk, plucks reply.",
+      "Automate one thing per phrase: the notch, the table or the volume. | The same note never sounds the same twice."],
+    fx: null,
+    twist: "Play the line with a sampled funk chop, guitar or horn over it. Take out womps until both can breathe.",
+    bonus: { dev: "Operator", name: "Clav-style stab", steps: ["Osc A: a square with a narrow sound, or Saw D. Short decay, no sustain.", "*Filter on: band-pass, fast envelope, some resonance.", "Osc B into A, very short, for the pick attack.", "Play muted 1/16 stabs between the womps.", "FX: Auto Filter with its envelope follower as an auto-wah, then Phaser-Flanger."] } }
 ];
 
 const A = ["wub","womp","reese","growl"], B = ["squelch","space","sustain","yoi"], C = ["stabs","color","screech","fx"];
 // 12 blocks of five: four drills, then one drums or arrangement session.
 const BLOCKS = [[A,0],[A,1],[B,0],[A,2],[B,1],[C,0],[B,2],[C,1],[A,3],[C,2],[B,3],[C,3]];
 
+// ids never change, so saved progress survives when sessions are added or moved.
 const SESSIONS = [];
+let n = 0;
+const week = () => Math.floor(SESSIONS.length / 5);
 BLOCKS.forEach(([group, r], i) => {
+  // the womp focus goes in as week 3, right after the second plain womp
+  if (i === 2) WOMPS.forEach((w, j) => SESSIONS.push({ ...w, id: "womp" + j, build: j < 4, round: -1, mode: 0, week: week(), why: WHY.womps[j] }));
   group.forEach(k => {
     const s = SOUNDS[k], part = s.rounds && s.rounds[r], stock = r % 2 ? "wt" : "op";
-    SESSIONS.push({ name: part && r < 3 ? part.title : s.name,
-      kind: s.focus ? "Space bass focus" : "Sound", round: r, week: i, marker: s.marker, target: s.target,
+    SESSIONS.push({ id: n++, name: part && r < 3 ? part.title : s.name,
+      kind: s.focus ? "Space bass focus" : "Sound", round: r, week: week(), marker: s.marker, target: s.target,
       steps: part ? part.steps : s.steps, twist: part ? part.twist : s.twists[r], fx: part ? part.fx : s.fx[r],
       bonus: part ? { ...part.bonus, recall: r === 3 } : { dev: r % 2 ? "Wavetable" : "Operator", name: s.name, steps: s[stock], recall: r > 1 },
       // each laser, riser or fill is new the first time, so show its full recipe
       mode: part ? (r < 3 ? 0 : 3) : r, why: WHY[k][r] });
   });
-  SESSIONS.push({ ...EXTRAS[i], round: -1, mode: 0, week: i, why: WHY.extras[i] });
+  SESSIONS.push({ ...EXTRAS[i], id: n++, round: -1, mode: 0, week: week(), why: WHY.extras[i] });
 });

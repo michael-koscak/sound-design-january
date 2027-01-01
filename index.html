@@ -54,7 +54,7 @@ details b{display:block;margin-top:8px}details p{margin:2px 0 0;font-size:17px;m
 aside h2{margin-bottom:6px}aside p{color:var(--dim);font-size:16px;margin:0 0 14px}
 .map{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .map button{padding:0;height:40px;border-radius:7px;font-size:16px;font-variant-numeric:tabular-nums;color:var(--dim)}
-.map .sp{border-color:var(--org)}
+.map .sp{border-color:var(--org)}.map .wo{border-color:var(--yel)}
 .map .done{background:var(--org);border-color:var(--org);color:#14121c;font-weight:700}
 .map .cur{outline:3px solid var(--yel);outline-offset:1px;color:var(--cream)}.map .done.cur{color:#14121c}
 .small{font-size:15px;padding:6px 12px;color:var(--dim)}
@@ -74,19 +74,19 @@ aside h2{margin-bottom:6px}aside p{color:var(--dim);font-size:16px;margin:0 0 14
     <main id="session"></main>
     <aside>
       <div class="week" id="weekly"></div>
-      <h2>All 60</h2>
-      <p>Jump anywhere. Orange outlines are space bass and wook sessions.</p>
+      <h2 id="count"></h2>
+      <p>Jump anywhere. Orange outlines are space bass and wook. Yellow outlines are the womp focus.</p>
       <div class="map" id="map"></div>
       <p style="margin-top:18px">Progress is saved in this browser.</p>
       <div class="acts"><button class="small" id="save">Back up</button><button class="small" id="load">Restore</button><input type="file" id="file" accept=".json" hidden></div>
     </aside>
   </div>
 </div>
-<script src="why.js?v=3"></script>
-<script src="sessions.js?v=3"></script>
+<script src="why.js?v=4"></script>
+<script src="sessions.js?v=4"></script>
 <script>
 // The goal. Change these three lines to change the deal with yourself.
-const GOAL = { start: "2027-01-01", end: "2027-03-31", perWeek: 5 };
+const GOAL = { start: "2027-01-01", end: "2027-04-02", perWeek: 5 };
 
 const KEY = "bass-drills", $ = id => document.getElementById(id);
 let st = { done: {}, notes: {}, bonus: {} };
@@ -94,7 +94,7 @@ try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } cat
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const day = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const next = () => SESSIONS.findIndex((_, i) => !st.done[i]);
+const next = () => SESSIONS.findIndex(s => !st.done[s.id]);
 let cur = Math.max(next(), 0), peek = false, ticks = new Set(), bOpen = false, bPeek = false, wOpen = false;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
@@ -108,9 +108,9 @@ function goal() {
   const end = day(GOAL.end), left = Math.round((end - now) / 864e5) + 1;
   const nice = end.toLocaleDateString("en-US", { month: "long", day: "numeric" });
   const rate = left > 0 ? (all - n) / (left / 7) : 0;
-  $("pace").textContent = n >= all ? "All 60 done. You did it."
+  $("pace").textContent = n >= all ? `All ${all} done. You did it.`
     : left <= 0 ? `${all - n} to go. Keep going.`
-    : `${Math.max(0, rate).toFixed(1)} a week gets you to 60 by ${nice}`;
+    : `${Math.max(0, rate).toFixed(1)} a week gets you to ${all} by ${nice}`;
 }
 // Shared checklist. Ticks are just for this sitting.
 function list(steps, keyOnly, tag) {
@@ -145,7 +145,7 @@ function render() {
   weekly(WEEKS[SESSIONS[cur].week], SESSIONS[cur].week);
   const s = SESSIONS[cur], box = $("session"); box.textContent = "";
   box.append(el("p", "meta", `Session ${cur + 1} · ${s.round >= 0 ? `${s.kind === "Sound" ? "" : s.kind + " · "}Round ${s.round + 1}` : s.kind}`), el("h1", "", s.name), el("p", "target", s.target));
-  const b = el("section"), h = el("h2", "", s.round >= 0 ? "Build it from Init" : "Do this"); h.append(el("span", "", s.fx ? "about 8 min" : "about 12 min")); b.append(h);
+  const b = el("section"), h = el("h2", "", s.round >= 0 || s.build ? "Build it from Init" : "Do this"); h.append(el("span", "", s.fx ? "about 8 min" : "about 12 min")); b.append(h);
   if (s.marker) b.append(el("p", "recall", `Template section: ${s.marker}`));
   const hidden = s.mode >= 2 && !peek, keyOnly = s.mode === 1 && !peek;
   if (hidden) b.append(el("p", "recall", "No recipe this time. Build what you remember, then check yourself."));
@@ -153,19 +153,19 @@ function render() {
   if (s.mode > 0) { const p = el("button", "", peek ? "Hide the recipe" : s.mode === 1 ? "Show every step" : "Peek at the recipe"); p.style.marginTop = "10px"; p.onclick = () => { peek = !peek; render(); }; b.append(p); }
   const t = el("section"), th = el("h2", "", "Twist"); th.append(el("span", "", "about 2 min")); const tw = el("div", "twist"); tw.append(el("p", "", s.twist)); t.append(th, tw);
   const f = el("section"), fh = el("h2", "", "Save and stop"); fh.append(el("span", "", "about 1 min"));
-  const inp = el("input"); inp.id = "note"; inp.placeholder = "Optional: preset name, or what clicked"; inp.setAttribute("aria-label", "Session note"); inp.value = st.notes[cur] || "";
-  inp.oninput = () => { st.notes[cur] = inp.value; persist(); };
+  const inp = el("input"); inp.id = "note"; inp.placeholder = "Optional: preset name, or what clicked"; inp.setAttribute("aria-label", "Session note"); inp.value = st.notes[SESSIONS[cur].id] || "";
+  inp.oninput = () => { st.notes[SESSIONS[cur].id] = inp.value; persist(); };
   const ac = el("div", "acts");
-  if (st.done[cur]) {
-    ac.append(el("span", "", `Done ${day(st.done[cur]).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`));
-    const u = el("button", "", "Mark not done"); u.onclick = () => { delete st.done[cur]; persist(); render(); map(); };
+  if (st.done[SESSIONS[cur].id]) {
+    ac.append(el("span", "", `Done ${day(st.done[SESSIONS[cur].id]).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`));
+    const u = el("button", "", "Mark not done"); u.onclick = () => { delete st.done[SESSIONS[cur].id]; persist(); render(); map(); };
     ac.append(u); if (next() >= 0) { const g = el("button", "go", "Go to next session"); g.onclick = () => open_(next()); ac.append(g); }
-  } else { const d = el("button", "go", "Done"); d.onclick = () => { st.done[cur] = iso(new Date()); bOpen = true; persist(); render(); map(); }; ac.append(d); }
+  } else { const d = el("button", "go", "Done"); d.onclick = () => { st.done[SESSIONS[cur].id] = iso(new Date()); bOpen = true; persist(); render(); map(); }; ac.append(d); }
   f.append(fh, inp, ac); box.append(b);
   if (s.fx) {
     const x = el("section"), xh = el("h2", "", "Explore with Ableton effects"); xh.append(el("span", "", "about 4 min"));
     const [dev, txt] = s.fx.split(" | "), e = el("div", "exp"); e.append(el("b", "", dev), el("p", "", txt));
-    x.append(xh, el("p", "recall", "These go after Serum. Mute Serum's sub while you try them, then bring it back."), e); box.append(x);
+    x.append(xh, el("p", "recall", "These go after the synth. If it has a sub, mute that while you try them, then bring it back."), e); box.append(x);
   }
   const y = el("details"); y.append(el("summary", "", "Why it works"), el("b", "", s.why[0]), el("p", "", s.why[1]));
   y.open = wOpen; y.ontoggle = () => { wOpen = y.open; };
@@ -174,12 +174,12 @@ function render() {
 function bonus(b) {
   const c = el("section"); c.id = "bonus";
   const h = el("h2", "", `Bonus: ${b.name} in ${b.dev}`); h.append(el("span", "", "10-15 min, only if you want it")); c.append(h);
-  const ac = el("div", "acts"), done = st.bonus[cur];
+  const ac = el("div", "acts"), done = st.bonus[SESSIONS[cur].id];
   if (bOpen) {
     c.append(el("p", "recall", "Stock Ableton only. Add a new MIDI track and copy the same clip onto it."));
     if (b.recall && !bPeek) c.append(el("p", "recall", "From memory this time.")); else c.append(list(b.steps, false, "b"));
     if (b.recall) { const p = el("button", "", bPeek ? "Hide the recipe" : "Peek at the recipe"); p.onclick = () => { bPeek = !bPeek; render(); }; ac.append(p); }
-    const d = el("button", "", done ? "Mark bonus not done" : "Bonus done"); d.onclick = () => { done ? delete st.bonus[cur] : st.bonus[cur] = iso(new Date()); persist(); render(); }; ac.append(d);
+    const d = el("button", "", done ? "Mark bonus not done" : "Bonus done"); d.onclick = () => { done ? delete st.bonus[SESSIONS[cur].id] : st.bonus[SESSIONS[cur].id] = iso(new Date()); persist(); render(); }; ac.append(d);
   } else { const o = el("button", "", done ? "Done. Show it again" : "Show the bonus"); o.onclick = () => { bOpen = true; render(); }; ac.append(o); }
   ac.style.marginTop = "14px"; c.append(ac); return c;
 }
@@ -187,8 +187,8 @@ function open_(i) { cur = i; wOpen = bOpen = bPeek = peek = false; ticks = new S
 function map() {
   $("map").textContent = "";
   SESSIONS.forEach((s, i) => {
-    const b = el("button", [s.kind === "Space bass focus" && "sp", st.done[i] && "done", i === cur && "cur"].filter(Boolean).join(" "), i + 1);
-    b.title = s.name + (s.round >= 0 ? `, round ${s.round + 1}` : ""); b.setAttribute("aria-label", `${i + 1}, ${b.title}${st.done[i] ? ", done" : ""}`);
+    const b = el("button", [s.kind === "Space bass focus" && "sp", s.kind === "Womp focus" && "wo", st.done[s.id] && "done", i === cur && "cur"].filter(Boolean).join(" "), i + 1);
+    b.title = s.name + (s.round >= 0 ? `, round ${s.round + 1}` : ""); b.setAttribute("aria-label", `${i + 1}, ${b.title}${st.done[s.id] ? ", done" : ""}`);
     b.onclick = () => open_(i); $("map").append(b);
   });
 }
@@ -196,6 +196,7 @@ $("save").onclick = () => { const a = el("a"); a.href = URL.createObjectURL(new 
 $("load").onclick = () => $("file").click();
 $("file").onchange = async e => { try { const d = JSON.parse(await e.target.files[0].text()); if (!d.done) throw 0; st = { done: d.done, notes: d.notes || {}, bonus: d.bonus || {} }; persist(); open_(Math.max(next(), 0)); } catch (x) { alert("That file isn't a Bass Drills backup."); } e.target.value = ""; };
 addEventListener("focus", goal);
+$("count").textContent = `All ${SESSIONS.length}`;
 render(); map();
 </script>
 </body>
