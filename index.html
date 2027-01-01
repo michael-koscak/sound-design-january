@@ -29,6 +29,16 @@ ol li button:hover{background:var(--panel)}
 ol i{flex:none;width:22px;height:22px;margin-top:3px;border:2px solid var(--dim);border-radius:6px}
 .key i{border-color:var(--org)}
 .on i{background:var(--org);border-color:var(--org)}.on{color:var(--dim)}
+li small{display:block;color:var(--dim);font-size:16px;line-height:1.45}
+.exp{border:2px solid var(--line);border-radius:10px;padding:14px 20px}.exp b{display:block;color:var(--yel)}.exp p{margin:2px 0 0}
+#bonus{border-top:2px solid var(--line);padding-top:24px;margin-top:40px}
+#bonus h2{font-size:26px}
+.grid{display:grid;grid-template-columns:48px repeat(16,1fr);gap:3px;align-items:center;font-size:14px;color:var(--dim);margin:0 0 12px}
+.grid u{height:18px;background:var(--panel);border-radius:3px;display:block}.grid u.b{background:#2c2740}
+.grid u.x{background:var(--org)}.grid u.o{background:#8a552c}
+.bars{display:flex;gap:4px;align-items:flex-end;height:108px;margin:0 0 12px}
+.bars div{min-width:0;text-align:center;font-size:13px;line-height:1.2;color:var(--dim)}.bars u{display:block;background:var(--org);border-radius:5px 5px 0 0;margin-bottom:4px}
+.week{margin-bottom:30px}
 .twist{background:var(--panel);border-left:6px solid var(--red);border-radius:0 10px 10px 0;padding:16px 20px}
 .twist p{margin:0}
 .recall{color:var(--dim);margin:0 0 12px}
@@ -53,11 +63,13 @@ aside h2{margin-bottom:6px}aside p{color:var(--dim);font-size:16px;margin:0 0 14
   <header class="goal">
     <p><b id="total"></b> sessions</p>
     <p><b id="week"></b> this week</p>
+    <p><b id="bon"></b> bonus</p>
     <p id="pace" aria-live="polite"></p>
   </header>
   <div class="main">
     <main id="session"></main>
     <aside>
+      <div class="week" id="weekly"></div>
       <h2>All 60</h2>
       <p>Jump anywhere. Orange outlines are space bass and wook sessions.</p>
       <div class="map" id="map"></div>
@@ -66,19 +78,19 @@ aside h2{margin-bottom:6px}aside p{color:var(--dim);font-size:16px;margin:0 0 14
     </aside>
   </div>
 </div>
-<script src="sessions.js"></script>
+<script src="sessions.js?v=2"></script>
 <script>
 // The goal. Change these three lines to change the deal with yourself.
 const GOAL = { start: "2027-01-01", end: "2027-03-31", perWeek: 5 };
 
 const KEY = "bass-drills", $ = id => document.getElementById(id);
-let st = { done: {}, notes: {} };
+let st = { done: {}, notes: {}, bonus: {} };
 try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const day = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const next = () => SESSIONS.findIndex((_, i) => !st.done[i]);
-let cur = Math.max(next(), 0), peek = false, ticks = new Set();
+let cur = Math.max(next(), 0), peek = false, ticks = new Set(), bOpen = false, bPeek = false;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
 function goal() {
@@ -87,6 +99,7 @@ function goal() {
   const dates = Object.values(st.done), n = dates.length, all = SESSIONS.length;
   $("total").textContent = `${n} / ${all}`;
   $("week").textContent = `${dates.filter(d => d >= iso(mon)).length} / ${GOAL.perWeek}`;
+  $("bon").textContent = Object.keys(st.bonus).length;
   const end = day(GOAL.end), left = Math.round((end - now) / 864e5) + 1;
   const nice = end.toLocaleDateString("en-US", { month: "long", day: "numeric" });
   const rate = left > 0 ? (all - n) / (left / 7) : 0;
@@ -94,28 +107,47 @@ function goal() {
     : left <= 0 ? `${all - n} to go. Keep going.`
     : `${Math.max(0, rate).toFixed(1)} a week gets you to 60 by ${nice}`;
 }
+// Shared checklist. Ticks are just for this sitting.
+function list(steps, keyOnly, tag) {
+  const ol = el("ol");
+  steps.forEach((raw, i) => {
+    const k = raw[0] === "*"; if (keyOnly && !k) return;
+    const [t, why] = (k ? raw.slice(1) : raw).split(" | "), id = tag + i;
+    const li = el("li"), bt = el("button", (k ? "key " : "") + (ticks.has(id) ? "on" : "")), sp = el("span", "", t);
+    if (why) sp.append(el("small", "", why));
+    bt.setAttribute("aria-pressed", ticks.has(id)); bt.append(el("i"), sp);
+    bt.onclick = () => { ticks.has(id) ? ticks.delete(id) : ticks.add(id); bt.classList.toggle("on"); bt.setAttribute("aria-pressed", ticks.has(id)); };
+    li.append(bt); ol.append(li);
+  });
+  return ol;
+}
+function weekly(w, i) {
+  const box = $("weekly"); box.textContent = "";
+  box.append(el("h2", "", `Week ${i + 1}: ${w.title}`));
+  if (w.grid) {
+    const g = el("div", "grid"); g.setAttribute("role", "img"); g.setAttribute("aria-label", "One-bar drum pattern in 16 steps. " + Object.entries(w.grid).map(([n, r]) => `${n} on ${[...r].map((c, j) => c === "." ? "" : j + 1).filter(Boolean).join(", ")}`).join(". "));
+    for (const [n, r] of Object.entries(w.grid)) { g.append(el("span", "", n)); [...r].forEach((c, j) => g.append(el("u", c !== "." ? c : j % 4 ? "" : "b"))); }
+    box.append(g);
+  } else {
+    const b = el("div", "bars"); w.map.forEach(([n, bars, e]) => { const d = el("div"); d.style.flex = `${bars} 1 0`; const u = el("u"); u.style.height = e * 15 + "px"; d.append(u, document.createTextNode(n), el("br"), document.createTextNode(bars)); b.append(d); });
+    box.append(b);
+  }
+  box.append(el("p", "", w.tip));
+  const k = i * 5 + 4; if (cur !== k) { const b = el("button", "small", `You'll build this in session ${k + 1}`); b.onclick = () => open_(k); box.append(b); }
+}
 function render() {
   goal();
+  weekly(WEEKS[SESSIONS[cur].week], SESSIONS[cur].week);
   const s = SESSIONS[cur], box = $("session"); box.textContent = "";
   box.append(el("p", "meta", `Session ${cur + 1} · ${s.round >= 0 ? `${s.kind === "Sound" ? "" : s.kind + " · "}Round ${s.round + 1}` : s.kind}`), el("h1", "", s.name), el("p", "target", s.target));
-  const b = el("section"), h = el("h2", "", s.round >= 0 ? "Build it from Init" : "Do this"); h.append(el("span", "", "about 9 min")); b.append(h);
+  const b = el("section"), h = el("h2", "", s.round >= 0 ? "Build it from Init" : "Do this"); h.append(el("span", "", s.fx ? "about 8 min" : "about 12 min")); b.append(h);
   if (s.marker) b.append(el("p", "recall", `Template section: ${s.marker}`));
   const hidden = s.mode >= 2 && !peek, keyOnly = s.mode === 1 && !peek;
   if (hidden) b.append(el("p", "recall", "No recipe this time. Build what you remember, then check yourself."));
-  if (!hidden) {
-    const ol = el("ol");
-    s.steps.forEach((t, i) => {
-      const k = t[0] === "*"; if (keyOnly && !k) return;
-      const li = el("li"), bt = el("button", (k ? "key " : "") + (ticks.has(i) ? "on" : "")); bt.setAttribute("aria-pressed", ticks.has(i));
-      bt.append(el("i"), el("span", "", k ? t.slice(1) : t));
-      bt.onclick = () => { ticks.has(i) ? ticks.delete(i) : ticks.add(i); bt.classList.toggle("on"); bt.setAttribute("aria-pressed", ticks.has(i)); };
-      li.append(bt); ol.append(li);
-    });
-    b.append(ol);
-  }
+  if (!hidden) b.append(list(s.steps, keyOnly, "s"));
   if (s.mode > 0) { const p = el("button", "", peek ? "Hide the recipe" : s.mode === 1 ? "Show every step" : "Peek at the recipe"); p.style.marginTop = "10px"; p.onclick = () => { peek = !peek; render(); }; b.append(p); }
-  const t = el("section"), th = el("h2", "", "Twist"); th.append(el("span", "", "about 4 min")); const tw = el("div", "twist"); tw.append(el("p", "", s.twist)); t.append(th, tw);
-  const f = el("section"), fh = el("h2", "", "Save and stop"); fh.append(el("span", "", "about 2 min"));
+  const t = el("section"), th = el("h2", "", "Twist"); th.append(el("span", "", "about 2 min")); const tw = el("div", "twist"); tw.append(el("p", "", s.twist)); t.append(th, tw);
+  const f = el("section"), fh = el("h2", "", "Save and stop"); fh.append(el("span", "", "about 1 min"));
   const inp = el("input"); inp.id = "note"; inp.placeholder = "Optional: preset name, or what clicked"; inp.setAttribute("aria-label", "Session note"); inp.value = st.notes[cur] || "";
   inp.oninput = () => { st.notes[cur] = inp.value; persist(); };
   const ac = el("div", "acts");
@@ -123,10 +155,28 @@ function render() {
     ac.append(el("span", "", `Done ${day(st.done[cur]).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`));
     const u = el("button", "", "Mark not done"); u.onclick = () => { delete st.done[cur]; persist(); render(); map(); };
     ac.append(u); if (next() >= 0) { const g = el("button", "go", "Go to next session"); g.onclick = () => open_(next()); ac.append(g); }
-  } else { const d = el("button", "go", "Done"); d.onclick = () => { st.done[cur] = iso(new Date()); persist(); render(); map(); }; ac.append(d); }
-  f.append(fh, inp, ac); box.append(b, t, f);
+  } else { const d = el("button", "go", "Done"); d.onclick = () => { st.done[cur] = iso(new Date()); bOpen = true; persist(); render(); map(); }; ac.append(d); }
+  f.append(fh, inp, ac); box.append(b);
+  if (s.fx) {
+    const x = el("section"), xh = el("h2", "", "Explore with Ableton effects"); xh.append(el("span", "", "about 4 min"));
+    const [dev, txt] = s.fx.split(" | "), e = el("div", "exp"); e.append(el("b", "", dev), el("p", "", txt));
+    x.append(xh, el("p", "recall", "These go after Serum. Mute Serum's sub while you try them, then bring it back."), e); box.append(x);
+  }
+  box.append(t, f, bonus(s.bonus));
 }
-function open_(i) { cur = i; peek = false; ticks = new Set(); render(); map(); scrollTo(0, 0); }
+function bonus(b) {
+  const c = el("section"); c.id = "bonus";
+  const h = el("h2", "", `Bonus: ${b.name} in ${b.dev}`); h.append(el("span", "", "10-15 min, only if you want it")); c.append(h);
+  const ac = el("div", "acts"), done = st.bonus[cur];
+  if (bOpen) {
+    c.append(el("p", "recall", "Stock Ableton only. Add a new MIDI track and copy the same clip onto it."));
+    if (b.recall && !bPeek) c.append(el("p", "recall", "From memory this time.")); else c.append(list(b.steps, false, "b"));
+    if (b.recall) { const p = el("button", "", bPeek ? "Hide the recipe" : "Peek at the recipe"); p.onclick = () => { bPeek = !bPeek; render(); }; ac.append(p); }
+    const d = el("button", "", done ? "Mark bonus not done" : "Bonus done"); d.onclick = () => { done ? delete st.bonus[cur] : st.bonus[cur] = iso(new Date()); persist(); render(); }; ac.append(d);
+  } else { const o = el("button", "", done ? "Done. Show it again" : "Show the bonus"); o.onclick = () => { bOpen = true; render(); }; ac.append(o); }
+  ac.style.marginTop = "14px"; c.append(ac); return c;
+}
+function open_(i) { cur = i; bOpen = bPeek = peek = false; ticks = new Set(); render(); map(); scrollTo(0, 0); }
 function map() {
   $("map").textContent = "";
   SESSIONS.forEach((s, i) => {
@@ -137,7 +187,7 @@ function map() {
 }
 $("save").onclick = () => { const a = el("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(st)], { type: "application/json" })); a.download = "bass-drills-progress.json"; a.click(); };
 $("load").onclick = () => $("file").click();
-$("file").onchange = async e => { try { const d = JSON.parse(await e.target.files[0].text()); if (!d.done) throw 0; st = { done: d.done, notes: d.notes || {} }; persist(); open_(Math.max(next(), 0)); } catch (x) { alert("That file isn't a Bass Drills backup."); } e.target.value = ""; };
+$("file").onchange = async e => { try { const d = JSON.parse(await e.target.files[0].text()); if (!d.done) throw 0; st = { done: d.done, notes: d.notes || {}, bonus: d.bonus || {} }; persist(); open_(Math.max(next(), 0)); } catch (x) { alert("That file isn't a Bass Drills backup."); } e.target.value = ""; };
 addEventListener("focus", goal);
 render(); map();
 </script>

@@ -2,27 +2,29 @@
 
 60 short Serum 2 sessions, about 15 minutes each, for getting bass sound design into muscle memory.
 
-**The goal:** 5 sessions a week, all 60 by March 31, 2027. Extra sessions count toward the total, so a good week covers a bad one.
+**The goal:** 5 sessions a week, all 60 by March 31, 2027. Extra sessions count toward the total, so a good week covers a bad one. Bonuses are counted separately and never required.
 
-## Use it
+**Live page:** https://mikekoscak.com/sound-design-january/
 
-Open `index.html` in a browser on one screen, with Ableton on the other. It always opens on the next unfinished session.
+## A session
 
-1. **Build** the sound from Init (about 9 min)
-2. **Twist** it once (about 4 min)
-3. **Save** the preset and stop (about 2 min)
-
-If it isn't finished, save it anyway and move on. That sound comes back.
+1. **Build** the sound from Init in Serum 2 (about 8 min)
+2. **Explore** one stock Ableton effects idea on it (about 4 min)
+3. **Twist** it once (about 2 min)
+4. **Save** the preset and stop (about 1 min)
+5. **Bonus, if you want it:** the same kind of sound in Operator or Wavetable, with stock effects
 
 ## What's in it
 
-- **48 drills:** 12 sounds, 4 rounds each: full recipe, key moves only, from memory, from memory with a harder twist. Lasers, risers and fills get a round each, then one together.
-- **12 wider sessions**, one after every four drills: processing, combos, space bass jams and work on real songs.
+- **48 drills:** 12 sounds, 4 rounds each: full recipe, key moves only, from memory, from memory with a harder twist.
+- **12 drums and arrangement sessions**, one after every four drills. They start with a kick and a snare and end with a full sketch.
+- **A weekly drum or arrangement idea** beside every session, which that week's fifth session puts into practice.
+- **60 bonuses** in Operator and Wavetable. Each drill recipe comes back later from memory.
 - **Space bass and wook focus:** 10 of the 60 sessions.
 
 ## Change it
 
-- Sounds, steps and twists: `sessions.js`
+- Sessions, effects, bonuses and weekly ideas: `sessions.js`
 - Goal and dates: the `GOAL` line in `index.html`
 
 Progress is saved in the browser you use. **Back up** downloads a copy.
