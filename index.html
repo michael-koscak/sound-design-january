@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bass Drills</title>
+<style>
+:root{--bg:#14121c;--panel:#1e1b29;--line:#37324a;--cream:#f6ead2;--dim:#b3a99a;--red:#e4472b;--org:#f58a2c;--yel:#ffcb47}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--cream);font:19px/1.5 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 32px 64px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:none;border-radius:10px;padding:9px 16px}
+button:hover{border-color:var(--cream)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.goal{display:flex;flex-wrap:wrap;gap:8px 36px;align-items:baseline;padding-bottom:20px;border-bottom:2px solid var(--line)}
+.goal b{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.goal p{margin:0;color:var(--dim)}.goal b,.goal strong{color:var(--cream)}
+#pace{margin-left:auto}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:48px;margin-top:30px}
+h1{font-size:60px;line-height:1.04;margin:4px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.meta{color:var(--org);font-weight:600;margin:0}
+.target{font-size:22px;max-width:36em;margin:0 0 26px}
+h2{font-size:22px;margin:0 0 10px}h2 span{color:var(--dim);font-weight:400;font-size:17px;margin-left:8px}
+section{margin-bottom:28px}
+ol{margin:0;padding:0;list-style:none}
+ol li button{display:flex;gap:14px;width:100%;text-align:left;border:0;border-radius:8px;padding:8px 10px}
+ol li button:hover{background:var(--panel)}
+ol i{flex:none;width:22px;height:22px;margin-top:3px;border:2px solid var(--dim);border-radius:6px}
+.key i{border-color:var(--org)}
+.on i{background:var(--org);border-color:var(--org)}.on{color:var(--dim)}
+.twist{background:var(--panel);border-left:6px solid var(--red);border-radius:0 10px 10px 0;padding:16px 20px}
+.twist p{margin:0}
+.recall{color:var(--dim);margin:0 0 12px}
+#note{width:100%;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:11px 14px;margin:10px 0 16px}
+#note::placeholder{color:var(--dim)}
+.go{background:var(--yel);border-color:var(--yel);color:#14121c;font-weight:700;font-size:21px;padding:13px 28px}
+.go:hover{background:var(--cream)}
+.acts{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+aside h2{margin-bottom:6px}aside p{color:var(--dim);font-size:16px;margin:0 0 14px}
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.map button{padding:0;height:40px;border-radius:7px;font-size:16px;font-variant-numeric:tabular-nums;color:var(--dim)}
+.map .sp{border-color:var(--org)}
+.map .done{background:var(--org);border-color:var(--org);color:#14121c;font-weight:700}
+.map .cur{outline:3px solid var(--yel);outline-offset:1px;color:var(--cream)}.map .done.cur{color:#14121c}
+.small{font-size:15px;padding:6px 12px;color:var(--dim)}
+@media(max-width:900px){.main{grid-template-columns:1fr}h1{font-size:42px}.wrap{padding:20px 16px 48px}#pace{margin-left:0}.map{grid-template-columns:repeat(10,1fr)}}
+@media(max-width:520px){.map{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="goal">
+    <p><b id="total"></b> sessions</p>
+    <p><b id="week"></b> this week</p>
+    <p id="pace" aria-live="polite"></p>
+  </header>
+  <div class="main">
+    <main id="session"></main>
+    <aside>
+      <h2>All 60</h2>
+      <p>Jump anywhere. Orange outlines are space bass and wook sessions.</p>
+      <div class="map" id="map"></div>
+      <p style="margin-top:18px">Progress is saved in this browser.</p>
+      <div class="acts"><button class="small" id="save">Back up</button><button class="small" id="load">Restore</button><input type="file" id="file" accept=".json" hidden></div>
+    </aside>
+  </div>
+</div>
+<script src="sessions.js"></script>
+<script>
+// The goal. Change these three lines to change the deal with yourself.
+const GOAL = { start: "2027-01-01", end: "2027-03-31", perWeek: 5 };
+
+const KEY = "bass-drills", $ = id => document.getElementById(id);
+let st = { done: {}, notes: {} };
+try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const day = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const next = () => SESSIONS.findIndex((_, i) => !st.done[i]);
+let cur = Math.max(next(), 0), peek = false, ticks = new Set();
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+
+function goal() {
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const mon = new Date(now); mon.setDate(now.getDate() - (now.getDay() + 6) % 7);
+  const dates = Object.values(st.done), n = dates.length, all = SESSIONS.length;
+  $("total").textContent = `${n} / ${all}`;
+  $("week").textContent = `${dates.filter(d => d >= iso(mon)).length} / ${GOAL.perWeek}`;
+  const end = day(GOAL.end), left = Math.round((end - now) / 864e5) + 1;
+  const nice = end.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+  const rate = left > 0 ? (all - n) / (left / 7) : 0;
+  $("pace").textContent = n >= all ? "All 60 done. You did it."
+    : left <= 0 ? `${all - n} to go. Keep going.`
+    : `${Math.max(0, rate).toFixed(1)} a week gets you to 60 by ${nice}`;
+}
+function render() {
+  goal();
+  const s = SESSIONS[cur], box = $("session"); box.textContent = "";
+  box.append(el("p", "meta", `Session ${cur + 1} · ${s.round >= 0 ? `${s.kind === "Sound" ? "" : s.kind + " · "}Round ${s.round + 1}` : s.kind}`), el("h1", "", s.name), el("p", "target", s.target));
+  const b = el("section"), h = el("h2", "", s.round >= 0 ? "Build it from Init" : "Do this"); h.append(el("span", "", "about 9 min")); b.append(h);
+  if (s.marker) b.append(el("p", "recall", `Template section: ${s.marker}`));
+  const hidden = s.mode >= 2 && !peek, keyOnly = s.mode === 1 && !peek;
+  if (hidden) b.append(el("p", "recall", "No recipe this time. Build what you remember, then check yourself."));
+  if (!hidden) {
+    const ol = el("ol");
+    s.steps.forEach((t, i) => {
+      const k = t[0] === "*"; if (keyOnly && !k) return;
+      const li = el("li"), bt = el("button", (k ? "key " : "") + (ticks.has(i) ? "on" : "")); bt.setAttribute("aria-pressed", ticks.has(i));
+      bt.append(el("i"), el("span", "", k ? t.slice(1) : t));
+      bt.onclick = () => { ticks.has(i) ? ticks.delete(i) : ticks.add(i); bt.classList.toggle("on"); bt.setAttribute("aria-pressed", ticks.has(i)); };
+      li.append(bt); ol.append(li);
+    });
+    b.append(ol);
+  }
+  if (s.mode > 0) { const p = el("button", "", peek ? "Hide the recipe" : s.mode === 1 ? "Show every step" : "Peek at the recipe"); p.style.marginTop = "10px"; p.onclick = () => { peek = !peek; render(); }; b.append(p); }
+  const t = el("section"), th = el("h2", "", "Twist"); th.append(el("span", "", "about 4 min")); const tw = el("div", "twist"); tw.append(el("p", "", s.twist)); t.append(th, tw);
+  const f = el("section"), fh = el("h2", "", "Save and stop"); fh.append(el("span", "", "about 2 min"));
+  const inp = el("input"); inp.id = "note"; inp.placeholder = "Optional: preset name, or what clicked"; inp.setAttribute("aria-label", "Session note"); inp.value = st.notes[cur] || "";
+  inp.oninput = () => { st.notes[cur] = inp.value; persist(); };
+  const ac = el("div", "acts");
+  if (st.done[cur]) {
+    ac.append(el("span", "", `Done ${day(st.done[cur]).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`));
+    const u = el("button", "", "Mark not done"); u.onclick = () => { delete st.done[cur]; persist(); render(); map(); };
+    ac.append(u); if (next() >= 0) { const g = el("button", "go", "Go to next session"); g.onclick = () => open_(next()); ac.append(g); }
+  } else { const d = el("button", "go", "Done"); d.onclick = () => { st.done[cur] = iso(new Date()); persist(); render(); map(); }; ac.append(d); }
+  f.append(fh, inp, ac); box.append(b, t, f);
+}
+function open_(i) { cur = i; peek = false; ticks = new Set(); render(); map(); scrollTo(0, 0); }
+function map() {
+  $("map").textContent = "";
+  SESSIONS.forEach((s, i) => {
+    const b = el("button", [s.kind === "Space bass focus" && "sp", st.done[i] && "done", i === cur && "cur"].filter(Boolean).join(" "), i + 1);
+    b.title = s.name + (s.round >= 0 ? `, round ${s.round + 1}` : ""); b.setAttribute("aria-label", `${i + 1}, ${b.title}${st.done[i] ? ", done" : ""}`);
+    b.onclick = () => open_(i); $("map").append(b);
+  });
+}
+$("save").onclick = () => { const a = el("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(st)], { type: "application/json" })); a.download = "bass-drills-progress.json"; a.click(); };
+$("load").onclick = () => $("file").click();
+$("file").onchange = async e => { try { const d = JSON.parse(await e.target.files[0].text()); if (!d.done) throw 0; st = { done: d.done, notes: d.notes || {} }; persist(); open_(Math.max(next(), 0)); } catch (x) { alert("That file isn't a Bass Drills backup."); } e.target.value = ""; };
+addEventListener("focus", goal);
+render(); map();
+</script>
+</body>
+</html>
