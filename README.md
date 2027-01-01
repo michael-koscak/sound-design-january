@@ -20,6 +20,7 @@
 - **12 drums and arrangement sessions**, one after every four drills. They start with a kick and a snare and end with a full sketch.
 - **A weekly drum or arrangement idea** beside every session, which that week's fifth session puts into practice.
 - **60 bonuses** in Operator and Wavetable. Each drill recipe comes back later from memory.
+- **Why it works:** a collapsed, signal-level explanation in every session (`why.js`).
 - **Space bass and wook focus:** 10 of the 60 sessions.
 
 ## Change it

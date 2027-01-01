@@ -39,6 +39,9 @@ li small{display:block;color:var(--dim);font-size:16px;line-height:1.45}
 .grid u.x{background:var(--org)}.grid u.o{background:#8a552c}
 .bars{display:flex;gap:4px;align-items:flex-end;height:108px;margin:0 0 12px}
 .bars div{min-width:0;text-align:center;font-size:13px;line-height:1.2;color:var(--dim)}.bars u{display:block;background:var(--org);border-radius:5px 5px 0 0;margin-bottom:4px}
+details{margin:0 0 28px}
+summary{cursor:pointer;color:var(--dim);font-size:17px;width:fit-content;padding:4px 0}summary:hover{color:var(--cream)}
+details b{display:block;margin-top:8px}details p{margin:2px 0 0;font-size:17px;max-width:40em}
 .week{margin-bottom:30px}
 .twist{background:var(--panel);border-left:6px solid var(--red);border-radius:0 10px 10px 0;padding:16px 20px}
 .twist p{margin:0}
@@ -79,7 +82,8 @@ aside h2{margin-bottom:6px}aside p{color:var(--dim);font-size:16px;margin:0 0 14
     </aside>
   </div>
 </div>
-<script src="sessions.js?v=2"></script>
+<script src="why.js?v=3"></script>
+<script src="sessions.js?v=3"></script>
 <script>
 // The goal. Change these three lines to change the deal with yourself.
 const GOAL = { start: "2027-01-01", end: "2027-03-31", perWeek: 5 };
@@ -91,7 +95,7 @@ const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } c
 const day = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const next = () => SESSIONS.findIndex((_, i) => !st.done[i]);
-let cur = Math.max(next(), 0), peek = false, ticks = new Set(), bOpen = false, bPeek = false;
+let cur = Math.max(next(), 0), peek = false, ticks = new Set(), bOpen = false, bPeek = false, wOpen = false;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
 function goal() {
@@ -163,7 +167,9 @@ function render() {
     const [dev, txt] = s.fx.split(" | "), e = el("div", "exp"); e.append(el("b", "", dev), el("p", "", txt));
     x.append(xh, el("p", "recall", "These go after Serum. Mute Serum's sub while you try them, then bring it back."), e); box.append(x);
   }
-  box.append(t, f, bonus(s.bonus));
+  const y = el("details"); y.append(el("summary", "", "Why it works"), el("b", "", s.why[0]), el("p", "", s.why[1]));
+  y.open = wOpen; y.ontoggle = () => { wOpen = y.open; };
+  box.append(t, y, f, bonus(s.bonus));
 }
 function bonus(b) {
   const c = el("section"); c.id = "bonus";
@@ -177,7 +183,7 @@ function bonus(b) {
   } else { const o = el("button", "", done ? "Done. Show it again" : "Show the bonus"); o.onclick = () => { bOpen = true; render(); }; ac.append(o); }
   ac.style.marginTop = "14px"; c.append(ac); return c;
 }
-function open_(i) { cur = i; bOpen = bPeek = peek = false; ticks = new Set(); render(); map(); scrollTo(0, 0); }
+function open_(i) { cur = i; wOpen = bOpen = bPeek = peek = false; ticks = new Set(); render(); map(); scrollTo(0, 0); }
 function map() {
   $("map").textContent = "";
   SESSIONS.forEach((s, i) => {

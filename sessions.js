@@ -454,7 +454,7 @@ BLOCKS.forEach(([group, r], i) => {
       steps: part ? part.steps : s.steps, twist: part ? part.twist : s.twists[r], fx: part ? part.fx : s.fx[r],
       bonus: part ? { ...part.bonus, recall: r === 3 } : { dev: r % 2 ? "Wavetable" : "Operator", name: s.name, steps: s[stock], recall: r > 1 },
       // each laser, riser or fill is new the first time, so show its full recipe
-      mode: part ? (r < 3 ? 0 : 3) : r });
+      mode: part ? (r < 3 ? 0 : 3) : r, why: WHY[k][r] });
   });
-  SESSIONS.push({ ...EXTRAS[i], round: -1, mode: 0, week: i });
+  SESSIONS.push({ ...EXTRAS[i], round: -1, mode: 0, week: i, why: WHY.extras[i] });
 });
